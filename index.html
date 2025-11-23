@@ -1,0 +1,373 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ChevronRight, 
+  ChevronLeft, 
+  Network, 
+  ShieldCheck, 
+  Activity, 
+  Server, 
+  Globe, 
+  Lock, 
+  Users,
+  Cloud
+} from 'lucide-react';
+
+const Slide = ({ children, title, subtitle }) => (
+  <div className="flex flex-col h-full p-8 bg-white rounded-xl shadow-lg border border-gray-200 overflow-y-auto">
+    <div className="mb-6 border-b pb-4 border-orange-500">
+      <h2 className="text-3xl font-bold text-slate-800">{title}</h2>
+      {subtitle && <h3 className="text-xl text-orange-600 mt-2">{subtitle}</h3>}
+    </div>
+    <div className="flex-grow">
+      {children}
+    </div>
+  </div>
+);
+
+const DiagramVPC = () => (
+  <div className="bg-slate-100 p-4 rounded border border-slate-300 relative h-64 w-full flex items-center justify-center font-mono text-sm">
+    <div className="absolute top-2 left-2 text-slate-500 font-bold">AWS Cloud</div>
+    <div className="border-2 border-dashed border-orange-500 bg-white p-6 w-3/4 h-3/4 rounded relative shadow-sm">
+      <div className="absolute -top-3 left-4 bg-orange-100 text-orange-700 px-2 text-xs font-bold border border-orange-500">Amazon VPC (10.0.0.0/16)</div>
+      
+      <div className="flex gap-4 h-full">
+        <div className="flex-1 border border-green-500 bg-green-50/50 rounded p-2 flex flex-col items-center justify-center relative">
+          <span className="absolute top-1 left-2 text-xs text-green-700 font-bold">Subnet Pública</span>
+          <Globe className="text-green-600 mb-2" size={24} />
+          <div className="text-xs text-center">Web Server (EC2)</div>
+        </div>
+        
+        <div className="flex-1 border border-blue-500 bg-blue-50/50 rounded p-2 flex flex-col items-center justify-center relative">
+          <span className="absolute top-1 left-2 text-xs text-blue-700 font-bold">Subnet Privada</span>
+          <DatabaseIcon className="text-blue-600 mb-2" />
+          <div className="text-xs text-center">Database (RDS)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const DatabaseIcon = ({ className }) => (
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    width="24" 
+    height="24" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round" 
+    className={className}
+  >
+    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+    <path d="M3 5v14c0 1.66 4 3 9 3s 9-1.34 9-3V5"></path>
+  </svg>
+);
+
+const DiagramELB = () => (
+  <div className="bg-slate-100 p-4 rounded border border-slate-300 h-64 w-full flex flex-col items-center justify-center font-mono text-sm relative">
+    <div className="flex flex-col items-center mb-4 animate-pulse">
+      <Users size={24} className="text-slate-600" />
+      <span className="text-xs">Usuários (Internet)</span>
+    </div>
+    
+    <div className="bg-purple-600 text-white p-3 rounded-lg shadow-lg z-10 w-48 text-center mb-4">
+      <Activity className="inline mr-2" size={16} />
+      Elastic Load Balancer
+    </div>
+
+    <div className="flex justify-between w-full max-w-md px-8 relative">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 w-full h-4 border-t-2 border-l-2 border-r-2 border-slate-400 rounded-t-xl"></div>
+      
+      <div className="bg-white p-2 border border-slate-300 rounded text-center w-24">
+        <Server size={16} className="mx-auto mb-1 text-orange-500" />
+        <span className="text-xs">Instância A</span>
+      </div>
+      <div className="bg-white p-2 border border-slate-300 rounded text-center w-24">
+        <Server size={16} className="mx-auto mb-1 text-orange-500" />
+        <span className="text-xs">Instância B</span>
+      </div>
+      <div className="bg-white p-2 border border-slate-300 rounded text-center w-24">
+        <Server size={16} className="mx-auto mb-1 text-red-500" />
+        <span className="text-xs line-through text-slate-400">Falha</span>
+      </div>
+    </div>
+  </div>
+);
+
+const DiagramVPN = () => (
+  <div className="bg-slate-100 p-4 rounded border border-slate-300 h-64 w-full flex items-center justify-between px-8 font-mono text-sm">
+    <div className="flex flex-col items-center bg-white p-4 rounded shadow border border-slate-200">
+      <div className="text-center mb-2 font-bold text-slate-700">On-Premises</div>
+      <Server size={32} className="text-slate-600" />
+      <div className="text-xs mt-2 text-slate-500">Escritório/Datacenter</div>
+    </div>
+
+    <div className="flex-grow mx-4 relative h-12 flex items-center justify-center">
+      <div className="absolute w-full h-1 bg-slate-300"></div>
+      <div className="relative z-10 bg-blue-600 text-white px-4 py-2 rounded-full flex items-center shadow-lg">
+        <Lock size={16} className="mr-2" />
+        AWS VPN Tunnel
+      </div>
+    </div>
+
+    <div className="flex flex-col items-center bg-white p-4 rounded shadow border border-orange-200">
+      <div className="text-center mb-2 font-bold text-orange-600">AWS Cloud</div>
+      <Cloud size={32} className="text-orange-500" />
+      <div className="text-xs mt-2 text-slate-500">VPC</div>
+    </div>
+  </div>
+);
+
+export default function App() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    {
+      title: "Infraestrutura de Rede na AWS",
+      subtitle: "VPC, Elastic Load Balancing e AWS VPN",
+      content: (
+        <div className="flex flex-col items-center justify-center h-full text-center space-y-8">
+          <div className="bg-slate-900 p-8 rounded-full shadow-2xl">
+            <Network size={80} className="text-orange-500" />
+          </div>
+          <div className="space-y-2 text-lg text-slate-600">
+            <p><strong>Categoria:</strong> Networking & Content Delivery</p>
+            <p><strong>Data:</strong> 24/11/2025</p>
+          </div>
+          <div className="grid grid-cols-2 gap-4 mt-8 w-full max-w-md">
+            {['Aluno 1', 'Aluno 2', 'Aluno 3', 'Aluno 4'].map((aluno, i) => (
+              <div key={i} className="bg-slate-100 p-2 rounded text-slate-500 text-sm">
+                {aluno}
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Categoria: Networking & Content Delivery",
+      subtitle: "A espinha dorsal da nuvem",
+      content: (
+        <div className="space-y-6 text-slate-700">
+          <p className="text-lg leading-relaxed">
+            Esta categoria engloba serviços que permitem isolar sua infraestrutura de nuvem, controlar o tráfego e conectar sua rede física à AWS.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+            <div className="bg-blue-50 p-6 rounded-lg border-t-4 border-blue-500">
+              <h4 className="font-bold text-blue-800 mb-2">Isolamento & Segurança</h4>
+              <p className="text-sm">Controle total sobre quem acessa seus recursos e como eles se comunicam.</p>
+            </div>
+            <div className="bg-purple-50 p-6 rounded-lg border-t-4 border-purple-500">
+              <h4 className="font-bold text-purple-800 mb-2">Disponibilidade</h4>
+              <p className="text-sm">Distribuição de tráfego para garantir que aplicações nunca saiam do ar.</p>
+            </div>
+            <div className="bg-green-50 p-6 rounded-lg border-t-4 border-green-500">
+              <h4 className="font-bold text-green-800 mb-2">Conectividade Híbrida</h4>
+              <p className="text-sm">Extensão segura do datacenter local para a nuvem.</p>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "1. Amazon VPC",
+      subtitle: "Virtual Private Cloud",
+      content: (
+        <div className="flex flex-col md:flex-row gap-8 h-full">
+          <div className="md:w-1/2 space-y-4 text-slate-700">
+            <div className="flex items-center gap-2 text-orange-600 font-bold">
+              <Cloud size={24} />
+              <span>O que é?</span>
+            </div>
+            <p className="text-sm">
+              Uma seção logicamente isolada da nuvem AWS onde você pode lançar recursos em uma rede virtual que você define.
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-sm">
+              <li><strong>Controle Total:</strong> Faixas de IP, sub-redes, tabelas de rotas.</li>
+              <li><strong>Segurança:</strong> Grupos de segurança e ACLs de rede.</li>
+              <li><strong>Customização:</strong> Sub-redes públicas (acesso internet) vs. privadas.</li>
+            </ul>
+            <div className="bg-yellow-50 p-3 rounded border border-yellow-200 mt-4">
+              <p className="text-xs font-semibold text-yellow-800">
+                Exemplo Real: Uma empresa hospeda seu site (público) e seu banco de dados financeiro (privado) na mesma VPC, mas o banco de dados é inacessível pela internet.
+              </p>
+            </div>
+          </div>
+          <div className="md:w-1/2 flex items-center">
+            <DiagramVPC />
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "2. Elastic Load Balancing (ELB)",
+      subtitle: "Distribuição Inteligente de Tráfego",
+      content: (
+        <div className="flex flex-col md:flex-row gap-8 h-full">
+          <div className="md:w-1/2 flex items-center order-2 md:order-1">
+            <DiagramELB />
+          </div>
+          <div className="md:w-1/2 space-y-4 text-slate-700 order-1 md:order-2">
+             <div className="flex items-center gap-2 text-purple-600 font-bold">
+              <Activity size={24} />
+              <span>O que é?</span>
+            </div>
+            <p className="text-sm">
+              Distribui automaticamente o tráfego de entrada de aplicativos entre vários destinos (instâncias EC2, contêineres, IP).
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-sm">
+              <li><strong>Alta Disponibilidade:</strong> Se um servidor falha, o ELB para de enviar tráfego para ele.</li>
+              <li><strong>Escalabilidade:</strong> Lida com picos de acesso sem intervenção manual.</li>
+              <li><strong>Tipos:</strong> Application (HTTP/S), Network (TCP/UDP), Gateway.</li>
+            </ul>
+             <div className="bg-yellow-50 p-3 rounded border border-yellow-200 mt-4">
+              <p className="text-xs font-semibold text-yellow-800">
+                Exemplo Real: Black Friday. Milhares de usuários acessam um e-commerce. O ELB divide essa carga entre 50 servidores para que o site não caia.
+              </p>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "3. AWS VPN",
+      subtitle: "Virtual Private Network",
+      content: (
+        <div className="flex flex-col md:flex-row gap-8 h-full">
+          <div className="md:w-1/2 space-y-4 text-slate-700">
+             <div className="flex items-center gap-2 text-blue-600 font-bold">
+              <Lock size={24} />
+              <span>O que é?</span>
+            </div>
+            <p className="text-sm">
+              Estabelece conexões seguras e criptografadas entre sua rede local (ou dispositivo remoto) e sua VPC na AWS.
+            </p>
+            <div className="space-y-3 mt-4">
+              <div className="bg-slate-50 p-3 rounded border-l-4 border-slate-500">
+                <strong className="block text-slate-800 text-sm">Site-to-Site VPN</strong>
+                <span className="text-xs text-slate-600">Conecta o escritório inteiro à AWS. Como se a nuvem fosse uma extensão física da sala de servidores.</span>
+              </div>
+              <div className="bg-slate-50 p-3 rounded border-l-4 border-slate-500">
+                <strong className="block text-slate-800 text-sm">Client VPN</strong>
+                <span className="text-xs text-slate-600">Conecta um usuário remoto (home office) à rede da empresa na AWS via software OpenVPN.</span>
+              </div>
+            </div>
+          </div>
+          <div className="md:w-1/2 flex items-center">
+             <DiagramVPN />
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo & Conclusão",
+      subtitle: "Como tudo se conecta",
+      content: (
+        <div className="flex flex-col h-full justify-between">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+            <div className="p-4 border rounded hover:shadow-md transition-shadow">
+              <Cloud className="mx-auto text-orange-500 mb-2" />
+              <h4 className="font-bold text-sm">VPC</h4>
+              <p className="text-xs text-slate-500">A "Casa" segura na nuvem.</p>
+            </div>
+            <div className="p-4 border rounded hover:shadow-md transition-shadow">
+              <Activity className="mx-auto text-purple-500 mb-2" />
+              <h4 className="font-bold text-sm">ELB</h4>
+              <p className="text-xs text-slate-500">O "Recepcionista" que organiza filas.</p>
+            </div>
+            <div className="p-4 border rounded hover:shadow-md transition-shadow">
+              <Lock className="mx-auto text-blue-500 mb-2" />
+              <h4 className="font-bold text-sm">VPN</h4>
+              <p className="text-xs text-slate-500">O "Túnel" seguro para entrar.</p>
+            </div>
+          </div>
+          
+          <div className="bg-green-50 p-6 rounded-xl border border-green-200 mt-4">
+            <h3 className="text-green-800 font-bold mb-2 flex items-center">
+              <ShieldCheck className="mr-2" />
+              Conclusão
+            </h3>
+            <p className="text-sm text-green-900">
+              Essas três ferramentas são fundamentais para qualquer arquitetura profissional na AWS. Elas garantem que as aplicações sejam <strong>seguras</strong> (VPC/VPN), <strong>acessíveis</strong> (VPN/ELB) e <strong>resilientes</strong> (ELB).
+            </p>
+          </div>
+          
+          <div className="text-center mt-8 text-slate-400 text-sm">
+            Obrigado! Perguntas?
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev === slides.length - 1 ? prev : prev + 1));
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev === 0 ? prev : prev - 1));
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-800 flex flex-col items-center justify-center p-4 md:p-8 font-sans">
+      <div className="w-full max-w-5xl aspect-video bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col relative">
+        {/* Header/Progress Bar */}
+        <div className="h-2 bg-slate-200 w-full">
+          <div 
+            className="h-full bg-orange-500 transition-all duration-300"
+            style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
+          />
+        </div>
+
+        {/* Slide Content */}
+        <div className="flex-grow overflow-hidden bg-slate-50">
+           <Slide 
+             title={slides[currentSlide].title} 
+             subtitle={slides[currentSlide].subtitle}
+           >
+             {slides[currentSlide].content}
+           </Slide>
+        </div>
+
+        {/* Controls */}
+        <div className="bg-slate-900 p-4 flex justify-between items-center text-white">
+          <div className="text-sm text-slate-400">
+            Slide {currentSlide + 1} de {slides.length}
+          </div>
+          <div className="flex gap-4">
+            <button 
+              onClick={prevSlide}
+              disabled={currentSlide === 0}
+              className={`p-2 rounded-full hover:bg-slate-700 transition-colors ${currentSlide === 0 ? 'opacity-30 cursor-not-allowed' : ''}`}
+            >
+              <ChevronLeft size={24} />
+            </button>
+            <button 
+              onClick={nextSlide}
+              disabled={currentSlide === slides.length - 1}
+              className={`p-2 rounded-full hover:bg-slate-700 transition-colors ${currentSlide === slides.length - 1 ? 'opacity-30 cursor-not-allowed' : ''}`}
+            >
+              <ChevronRight size={24} />
+            </button>
+          </div>
+        </div>
+      </div>
+      <p className="text-slate-400 mt-4 text-sm">
+        Use as setas do teclado ou os botões para navegar.
+      </p>
+    </div>
+  );
+}
